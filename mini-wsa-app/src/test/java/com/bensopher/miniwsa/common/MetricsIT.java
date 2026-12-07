@@ -105,8 +105,11 @@ class MetricsIT extends AbstractIntegrationTest {
         return meterRegistry.get(name).summary();
     }
 
+    /**
+     * Summed over every timer with this name: a call that throws is recorded in its own timer, tagged with the
+     * exception, so one name can have several timers once another test has sent a rejected request.
+     */
     private long timerCount(String name) {
-        Timer timer = meterRegistry.find(name).timer();
-        return timer == null ? 0 : timer.count();
+        return meterRegistry.find(name).timers().stream().mapToLong(Timer::count).sum();
     }
 }
